@@ -1,5 +1,6 @@
 <p:library  xmlns:p="http://www.w3.org/ns/xproc" 
  xmlns:xs="http://www.w3.org/2001/XMLSchema" 
+ xmlns:map="http://www.w3.org/2005/xpath-functions/map"
  xmlns:xlog="https://www.daliboris.cz/ns/xproc/logging/1.0"
  xmlns:xhtml="http://www.w3.org/1999/xhtml"
  xmlns:c="http://www.w3.org/ns/xproc-step"
@@ -159,7 +160,12 @@
   
   
   <p:if test="$debug">
-   <p:store href="{$full-path-uri}"  message="Storing {$content-type} to {$full-path-uri}" serialization="map{'indent' : true()}" />
+   <!-- the document property (xsl:output of the last stylesheet) overrides p:store/@serialization -->
+   <p:variable name="serialization" as="map(*)?" select="p:document-property(., 'serialization')" />
+   <p:set-properties>
+    <p:with-option name="properties" select="map {'serialization' : map:put(($serialization, map {})[1], xs:QName('indent'), true())}" />
+   </p:set-properties>
+   <p:store href="{$full-path-uri}" message="Storing {$content-type} to {$full-path-uri}" />
   </p:if>
 
   <p:identity>
